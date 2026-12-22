@@ -194,6 +194,9 @@ func (receiver *SymmetricKey) Equal(other *SymmetricKey) bool {
 }
 
 func (receiver *SymmetricKey) aes256CbcHmacKeys() (encKey, macKey []byte, err error) {
+	if receiver == nil {
+		return nil, nil, fmt.Errorf("%w: key is nil", ErrInvalidKey)
+	}
 	if receiver.algorithm != SymmetricKeyAlgorithmAes256CbcHmac {
 		return nil, nil, fmt.Errorf("%w: expected %s key, got %s", ErrInvalidKey, SymmetricKeyAlgorithmAes256CbcHmac, receiver.algorithm)
 	}
