@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 
+	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/crypto"
 	"go.chrastecky.dev/bitsailor-core/bitwarden/result"
 )
 
@@ -60,13 +61,14 @@ func BitwardenUnlockSessionWithUserKey(session C.SessionHandle, base64UserKey *C
 		return BitwardenError
 	}
 
-	userKey, err := base64.StdEncoding.DecodeString(C.GoString(base64UserKey))
+	userKeyBytes, err := base64.StdEncoding.DecodeString(C.GoString(base64UserKey))
 	if err != nil {
 		setLastError(fmt.Errorf("failed base64 decoding the user key: %w", err))
 		return BitwardenError
 	}
-	if len(userKey) != 64 {
-		setLastError(fmt.Errorf("the session expects a 64 byte key, got %d instead", len(userKey)))
+	userKey, err := crypto.ParseSymmetricKey(userKeyBytes)
+	if err != nil {
+		setLastError(fmt.Errorf("failed parsing the user key: %w", err))
 		return BitwardenError
 	}
 	sessionGo.Encryption.UserKey = userKey

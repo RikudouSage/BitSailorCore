@@ -9,18 +9,16 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-
-	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/dto"
 )
 
 var ErrInvalidEncryptedString = errors.New("invalid encrypted string")
 
-func DecryptNullableString(encrypted *string, userKey []byte) (*string, error) {
+func DecryptNullableString(encrypted *string, key *SymmetricKey) (*string, error) {
 	if encrypted == nil {
 		return nil, nil
 	}
 
-	result, err := DecryptString(*encrypted, userKey)
+	result, err := DecryptString(*encrypted, key)
 	if err != nil {
 		return nil, err
 	}
@@ -28,7 +26,7 @@ func DecryptNullableString(encrypted *string, userKey []byte) (*string, error) {
 	return new(result), nil
 }
 
-func DecryptString(encrypted string, key []byte) (string, error) {
+func DecryptString(encrypted string, key *SymmetricKey) (string, error) {
 	decrypted, err := DecryptBytes(encrypted, key)
 	if err != nil {
 		return "", err
@@ -37,13 +35,11 @@ func DecryptString(encrypted string, key []byte) (string, error) {
 	return string(decrypted), nil
 }
 
-func DecryptBytes(encrypted string, key dto.Key) ([]byte, error) {
-	if len(key) != 64 {
-		return nil, fmt.Errorf("expected 64-byte user key, got %d", len(key))
+func DecryptBytes(encrypted string, key *SymmetricKey) ([]byte, error) {
+	encKey, macKey, err := key.aes256CbcHmacKeys()
+	if err != nil {
+		return nil, err
 	}
-
-	encKey := key[:32]
-	macKey := key[32:]
 
 	parts := strings.SplitN(encrypted, ".", 2)
 	if len(parts) != 2 {

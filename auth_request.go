@@ -36,7 +36,7 @@ func (receiver *auth) RespondToAuthRequest(ctx context.Context, session *result.
 		RequestApproved:  approved,
 	}
 	if approved {
-		key, err := crypto.EncryptRSAEncBytes(session.Encryption.UserKey, authRequest.PublicKey)
+		key, err := crypto.EncryptRSAEncBytes(session.Encryption.UserKey.Encoded(), authRequest.PublicKey)
 		if err != nil {
 			return fmt.Errorf("failed encrypting user key with request's public key: %w", err)
 		}

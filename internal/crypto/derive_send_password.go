@@ -4,11 +4,10 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 
-	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/dto"
 	"golang.org/x/crypto/pbkdf2"
 )
 
-func DeriveSendPassword(password string, seed dto.Key) string {
+func DeriveSendPassword(password string, seed []byte) string {
 	hash := pbkdf2.Key(
 		[]byte(password),
 		seed,

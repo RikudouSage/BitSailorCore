@@ -27,7 +27,7 @@ func CreateBWCLISessionID(session *result.Session) (BWSession string, protectedV
 	}
 	bwSessionID := base64.StdEncoding.EncodeToString(bwSessionRaw)
 
-	protectedBytes, err := encryptCLIFileData(session.Encryption.UserKey, bwSessionRaw)
+	protectedBytes, err := encryptCLIFileData(session.Encryption.UserKey.Encoded(), bwSessionRaw)
 	if err != nil {
 		return "", "", err
 	}

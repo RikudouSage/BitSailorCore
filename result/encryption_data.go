@@ -3,7 +3,6 @@ package result
 import (
 	"github.com/google/uuid"
 	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/crypto"
-	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/dto"
 )
 
 type AccountKeys struct {
@@ -12,8 +11,8 @@ type AccountKeys struct {
 }
 
 type EncryptionData struct {
-	UserKey          dto.Key               `json:"userKey"`
-	OrganizationKeys map[uuid.UUID]dto.Key `json:"organizationKeys"`
+	UserKey          *crypto.SymmetricKey               `json:"userKey"`
+	OrganizationKeys map[uuid.UUID]*crypto.SymmetricKey `json:"organizationKeys"`
 
 	EncryptedUserKey    *string `json:"encryptedUserKey"`
 	EncryptedPrivateKey *string `json:"encryptedPrivateKey"`

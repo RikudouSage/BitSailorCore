@@ -19,7 +19,7 @@ func TestFileEncryptWriter(t *testing.T) {
 
 	plaintext := "this plaintext is intentionally longer than one AES block"
 
-	file, err := NewFile(key)
+	file, err := NewFile(mustAes256CbcHmacKey(t, string(key)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -76,7 +76,7 @@ func TestFileReadFinishesEncryption(t *testing.T) {
 		key[i] = byte(i + 1)
 	}
 
-	file, err := NewFile(key)
+	file, err := NewFile(mustAes256CbcHmacKey(t, string(key)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,7 +99,7 @@ func TestFileLenFinishesEncryption(t *testing.T) {
 		key[i] = byte(i + 1)
 	}
 
-	file, err := NewFile(key)
+	file, err := NewFile(mustAes256CbcHmacKey(t, string(key)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -126,7 +126,7 @@ func TestFileSeek(t *testing.T) {
 		key[i] = byte(i + 1)
 	}
 
-	file, err := NewFile(key)
+	file, err := NewFile(mustAes256CbcHmacKey(t, string(key)))
 	if err != nil {
 		t.Fatal(err)
 	}

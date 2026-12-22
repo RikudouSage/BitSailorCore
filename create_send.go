@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/crypto"
-	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/dto"
 	internalHttp "go.chrastecky.dev/bitsailor-core/bitwarden/internal/http"
 	"go.chrastecky.dev/bitsailor-core/bitwarden/result"
 )
@@ -48,7 +47,7 @@ func (receiver *vault) createTextSend(ctx context.Context, session *result.Sessi
 
 }
 
-func (receiver *vault) createFileSend(ctx context.Context, session *result.Session, item *result.Send, key dto.Key) error {
+func (receiver *vault) createFileSend(ctx context.Context, session *result.Session, item *result.Send, key *crypto.SymmetricKey) error {
 	type uploadType int
 	const (
 		uploadTypeDirect uploadType = iota
@@ -173,7 +172,7 @@ func (receiver *vault) uploadFileRemote(ctx context.Context, uri *url.URL, file 
 	return nil
 }
 
-func (receiver *vault) encryptSend(ctx context.Context, session *result.Session, item *result.Send) (error, dto.Key) {
+func (receiver *vault) encryptSend(ctx context.Context, session *result.Session, item *result.Send) (error, *crypto.SymmetricKey) {
 	seed, err := crypto.GenerateRandomBytes(16)
 	if err != nil {
 		return fmt.Errorf("failed generating random encryption seed: %w", err), nil

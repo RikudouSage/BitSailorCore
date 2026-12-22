@@ -8,7 +8,6 @@ import (
 
 	"github.com/google/uuid"
 	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/crypto"
-	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/dto"
 	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/types"
 	"go.chrastecky.dev/bitsailor-core/bitwarden/result"
 )
@@ -18,7 +17,7 @@ func TestGetItemsFiltersDeletedItems(t *testing.T) {
 
 	activeID := uuid.MustParse("11111111-1111-1111-1111-111111111111")
 	deletedID := uuid.MustParse("22222222-2222-2222-2222-222222222222")
-	userKey := dto.Key([]byte("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"))
+	userKey := testSymmetricKey(t, "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")
 	activeName, err := crypto.EncryptString("Active item", userKey)
 	if err != nil {
 		t.Fatalf("EncryptString() returned error: %v", err)
@@ -58,7 +57,7 @@ func TestGetItemsFiltersDeletedItems(t *testing.T) {
 func TestGetItemsSortsItemsByName(t *testing.T) {
 	t.Parallel()
 
-	userKey := dto.Key("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")
+	userKey := testSymmetricKey(t, "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")
 	malformedID := uuid.MustParse("44444444-4444-4444-4444-444444444444")
 	names := []string{"Charlie item", "Alpha item", "Bravo item", "case insensitive item"}
 	encryptedNames := make([]string, 0, len(names))
@@ -112,7 +111,7 @@ func TestGetItemsSortsItemsByName(t *testing.T) {
 func TestGetItemsReturnsInvalidPlaceholderForMalformedItem(t *testing.T) {
 	t.Parallel()
 
-	userKey := dto.Key([]byte("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"))
+	userKey := testSymmetricKey(t, "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")
 	validName, err := crypto.EncryptString("Valid item", userKey)
 	if err != nil {
 		t.Fatalf("EncryptString() returned error: %v", err)
@@ -179,7 +178,7 @@ func TestGetItemsReturnsInvalidPlaceholderForMalformedItem(t *testing.T) {
 	session := &result.Session{
 		Encryption: &result.EncryptionData{
 			UserKey:          userKey,
-			OrganizationKeys: map[uuid.UUID]dto.Key{orgID: userKey},
+			OrganizationKeys: map[uuid.UUID]*crypto.SymmetricKey{orgID: userKey},
 		},
 	}
 
