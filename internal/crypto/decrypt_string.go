@@ -36,20 +36,29 @@ func DecryptString(encrypted string, key *SymmetricKey) (string, error) {
 }
 
 func DecryptBytes(encrypted string, key *SymmetricKey) ([]byte, error) {
+	encType, payload, ok := strings.Cut(encrypted, ".")
+	if !ok {
+		return nil, ErrInvalidEncryptedString
+	}
+
+	switch encType {
+	case "2":
+		return decryptAes256CbcHmac(payload, key)
+	case "7":
+		plaintext, _, err := decryptCoseEncString(payload, key)
+		return plaintext, err
+	default:
+		return nil, fmt.Errorf("%w: unsupported encrypted string type: %s", ErrInvalidEncryptedString, encType)
+	}
+}
+
+func decryptAes256CbcHmac(encrypted string, key *SymmetricKey) ([]byte, error) {
 	encKey, macKey, err := key.aes256CbcHmacKeys()
 	if err != nil {
 		return nil, err
 	}
 
-	parts := strings.SplitN(encrypted, ".", 2)
-	if len(parts) != 2 {
-		return nil, ErrInvalidEncryptedString
-	}
-	if parts[0] != "2" {
-		return nil, fmt.Errorf("%w: unsupported encrypted string type: %s", ErrInvalidEncryptedString, parts[0])
-	}
-
-	payload := strings.Split(parts[1], "|")
+	payload := strings.Split(encrypted, "|")
 	if len(payload) != 3 {
 		return nil, fmt.Errorf("%w payload", ErrInvalidEncryptedString)
 	}
