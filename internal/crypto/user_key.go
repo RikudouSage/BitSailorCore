@@ -10,13 +10,18 @@ import (
 	"strings"
 )
 
-func DecryptUserKey(encryptedUserKey string, masterKey []byte) ([]byte, error) {
+func DecryptUserKey(encryptedUserKey string, masterKey []byte) (*SymmetricKey, error) {
 	encKey, macKey, err := stretchMasterKey(masterKey)
 	if err != nil {
 		return nil, fmt.Errorf("failed stretching master key: %w", err)
 	}
 
-	return decryptEncryptedString(encryptedUserKey, encKey, macKey)
+	encoded, err := decryptEncryptedString(encryptedUserKey, encKey, macKey)
+	if err != nil {
+		return nil, err
+	}
+
+	return ParseSymmetricKey(encoded)
 }
 
 func decryptEncryptedString(value string, encKey, macKey []byte) ([]byte, error) {

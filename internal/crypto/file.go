@@ -8,8 +8,6 @@ import (
 	"fmt"
 	"hash"
 	"io"
-
-	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/dto"
 )
 
 const (
@@ -30,9 +28,10 @@ type File struct {
 	closed     bool
 }
 
-func NewFile(key dto.Key) (*File, error) {
-	if len(key) != 64 {
-		return nil, fmt.Errorf("expected 64-byte file key, got %d", len(key))
+func NewFile(key *SymmetricKey) (*File, error) {
+	encKey, macKey, err := key.aes256CbcHmacKeys()
+	if err != nil {
+		return nil, err
 	}
 
 	iv, err := GenerateRandomBytes(aes.BlockSize)
@@ -40,12 +39,12 @@ func NewFile(key dto.Key) (*File, error) {
 		return nil, err
 	}
 
-	block, err := aes.NewCipher(key[:32])
+	block, err := aes.NewCipher(encKey)
 	if err != nil {
 		return nil, err
 	}
 
-	mac := hmac.New(sha256.New, key[32:])
+	mac := hmac.New(sha256.New, macKey)
 	if _, err = mac.Write(iv); err != nil {
 		return nil, err
 	}

@@ -11,7 +11,6 @@ import (
 	clone "github.com/huandu/go-clone/generic"
 	"github.com/samber/lo"
 	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/crypto"
-	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/dto"
 	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/helper"
 	"go.chrastecky.dev/bitsailor-core/bitwarden/result"
 )
@@ -74,7 +73,7 @@ func (receiver *vault) DecryptItem(ctx context.Context, session *result.Session,
 	return resultItem, nil
 }
 
-func (receiver *vault) decryptStruct(ctx context.Context, target any, key dto.Key, ignoreFields []string) error {
+func (receiver *vault) decryptStruct(ctx context.Context, target any, key *crypto.SymmetricKey, ignoreFields []string) error {
 	typ := reflect.TypeOf(target)
 	if typ.Kind() != reflect.Pointer || typ.Elem().Kind() != reflect.Struct {
 		return fmt.Errorf("target must be a pointer to a struct, %T given", target)
@@ -142,7 +141,7 @@ func isBasePackageType(typ reflect.Type) bool {
 	return typ.PkgPath() == basePackagePath || strings.HasPrefix(typ.PkgPath(), basePackagePath+"/")
 }
 
-func (receiver *vault) getItemDecryptionKey(session *result.Session, item *result.Item) (dto.Key, error) {
+func (receiver *vault) getItemDecryptionKey(session *result.Session, item *result.Item) (*crypto.SymmetricKey, error) {
 	key := session.Encryption.UserKey
 	if item.OrganizationID != uuid.Nil {
 		orgKeys, err := receiver.getOrganizationKeys(session)
@@ -158,9 +157,13 @@ func (receiver *vault) getItemDecryptionKey(session *result.Session, item *resul
 
 	if item.Key != nil {
 		var err error
-		key, err = crypto.DecryptBytes(*item.Key, key)
+		itemKey, err := crypto.DecryptBytes(*item.Key, key)
 		if err != nil {
 			return nil, fmt.Errorf("failed decrypting item key: %w", err)
+		}
+		key, err = crypto.ParseSymmetricKey(itemKey)
+		if err != nil {
+			return nil, fmt.Errorf("failed parsing item key: %w", err)
 		}
 	}
 

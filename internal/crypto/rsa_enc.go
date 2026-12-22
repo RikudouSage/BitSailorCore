@@ -9,8 +9,6 @@ import (
 	"encoding/base64"
 	"fmt"
 	"strings"
-
-	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/dto"
 )
 
 func DecryptRSAEncString(encrypted string, privateKey *rsa.PrivateKey) ([]byte, error) {
@@ -34,8 +32,8 @@ func DecryptRSAEncString(encrypted string, privateKey *rsa.PrivateKey) ([]byte, 
 	}
 }
 
-func EncryptRSAEncBytes(data []byte, key dto.Key) (string, error) {
-	pubAny, err := x509.ParsePKIXPublicKey(key)
+func EncryptRSAEncBytes(data []byte, publicKey []byte) (string, error) {
+	pubAny, err := x509.ParsePKIXPublicKey(publicKey)
 	if err != nil {
 		return "", fmt.Errorf("failed parsing the key as a public key: %w", err)
 	}

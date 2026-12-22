@@ -5,11 +5,10 @@ import (
 
 	"github.com/google/uuid"
 	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/crypto"
-	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/dto"
 	"go.chrastecky.dev/bitsailor-core/bitwarden/result"
 )
 
-func (receiver *vault) getOrganizationKeys(session *result.Session) (map[uuid.UUID]dto.Key, error) {
+func (receiver *vault) getOrganizationKeys(session *result.Session) (map[uuid.UUID]*crypto.SymmetricKey, error) {
 	if session.Encryption.OrganizationKeys != nil {
 		return session.Encryption.OrganizationKeys, nil
 	}
@@ -24,11 +23,15 @@ func (receiver *vault) getOrganizationKeys(session *result.Session) (map[uuid.UU
 		return nil, fmt.Errorf("failed to parse private key: %w", err)
 	}
 
-	decryptedOrgKeys := make(map[uuid.UUID]dto.Key)
+	decryptedOrgKeys := make(map[uuid.UUID]*crypto.SymmetricKey)
 	for orgId, orgKey := range receiver.vaultData.GetOrganizationKeys() {
-		decryptedOrgKeys[orgId], err = crypto.DecryptRSAEncString(orgKey, privateKey)
+		orgKeyBytes, err := crypto.DecryptRSAEncString(orgKey, privateKey)
 		if err != nil {
 			return nil, fmt.Errorf("failed to decrypt organization key: %w", err)
+		}
+		decryptedOrgKeys[orgId], err = crypto.ParseSymmetricKey(orgKeyBytes)
+		if err != nil {
+			return nil, fmt.Errorf("failed to parse organization key: %w", err)
 		}
 	}
 

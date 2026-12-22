@@ -11,7 +11,6 @@ import (
 
 	"github.com/google/uuid"
 	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/crypto"
-	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/dto"
 	"go.chrastecky.dev/bitsailor-core/bitwarden/result"
 )
 
@@ -21,7 +20,7 @@ func TestUpdateItemUpdatesRemoteItemAndReplacesVaultData(t *testing.T) {
 	itemID := uuid.MustParse("11111111-1111-1111-1111-111111111111")
 	keepID := uuid.MustParse("22222222-2222-2222-2222-222222222222")
 	profileID := uuid.MustParse("33333333-3333-3333-3333-333333333333")
-	userKey := dto.Key([]byte("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"))
+	userKey := testSymmetricKey(t, "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")
 	originalEncryptedName, err := crypto.EncryptString("Original item", userKey)
 	if err != nil {
 		t.Fatalf("EncryptString() returned error: %v", err)
@@ -143,9 +142,9 @@ func TestUpdateItemPreservesEncryptedItemKeyAndUsesDecryptedItemKey(t *testing.T
 
 	itemID := uuid.MustParse("11111111-1111-1111-1111-111111111111")
 	profileID := uuid.MustParse("33333333-3333-3333-3333-333333333333")
-	userKey := dto.Key([]byte("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"))
-	itemKey := dto.Key([]byte("abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"))
-	encryptedItemKey, err := crypto.EncryptBytes(itemKey, userKey)
+	userKey := testSymmetricKey(t, "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")
+	itemKey := testSymmetricKey(t, "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789")
+	encryptedItemKey, err := crypto.EncryptBytes(itemKey.Encoded(), userKey)
 	if err != nil {
 		t.Fatalf("EncryptBytes() returned error: %v", err)
 	}
@@ -238,8 +237,8 @@ func TestUpdateItemWithOrganizationIDUsesOrganizationKey(t *testing.T) {
 	itemID := uuid.MustParse("11111111-1111-1111-1111-111111111111")
 	orgID := uuid.MustParse("22222222-2222-2222-2222-222222222222")
 	profileID := uuid.MustParse("33333333-3333-3333-3333-333333333333")
-	userKey := dto.Key([]byte("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"))
-	orgKey := dto.Key([]byte("abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"))
+	userKey := testSymmetricKey(t, "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")
+	orgKey := testSymmetricKey(t, "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789")
 	originalEncryptedName, err := crypto.EncryptString("Original org item", orgKey)
 	if err != nil {
 		t.Fatalf("EncryptString() returned error: %v", err)
@@ -319,7 +318,7 @@ func TestUpdateItemWithOrganizationIDUsesOrganizationKey(t *testing.T) {
 		},
 		Encryption: &result.EncryptionData{
 			UserKey: userKey,
-			OrganizationKeys: map[uuid.UUID]dto.Key{
+			OrganizationKeys: map[uuid.UUID]*crypto.SymmetricKey{
 				orgID: orgKey,
 			},
 		},

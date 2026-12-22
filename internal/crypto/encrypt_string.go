@@ -7,11 +7,9 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"fmt"
-
-	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/dto"
 )
 
-func EncryptString(input string, key dto.Key) (string, error) {
+func EncryptString(input string, key *SymmetricKey) (string, error) {
 	encrypted, err := EncryptBytes([]byte(input), key)
 	if err != nil {
 		return "", err
@@ -20,13 +18,11 @@ func EncryptString(input string, key dto.Key) (string, error) {
 	return encrypted, nil
 }
 
-func EncryptBytes(input []byte, key dto.Key) (string, error) {
-	if len(key) != 64 {
-		return "", fmt.Errorf("expected 64-byte user key, got %d", len(key))
+func EncryptBytes(input []byte, key *SymmetricKey) (string, error) {
+	encKey, macKey, err := key.aes256CbcHmacKeys()
+	if err != nil {
+		return "", err
 	}
-
-	encKey := key[:32]
-	macKey := key[32:]
 
 	iv, err := GenerateRandomBytes(aes.BlockSize)
 	if err != nil {

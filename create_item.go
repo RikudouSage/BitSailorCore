@@ -10,7 +10,6 @@ import (
 	"github.com/google/uuid"
 	clone "github.com/huandu/go-clone/generic"
 	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/crypto"
-	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/dto"
 	"go.chrastecky.dev/bitsailor-core/bitwarden/internal/helper"
 	internalHttp "go.chrastecky.dev/bitsailor-core/bitwarden/internal/http"
 	"go.chrastecky.dev/bitsailor-core/bitwarden/result"
@@ -67,7 +66,7 @@ func (receiver *vault) setEncryptedFor(item *result.Item) error {
 	return nil
 }
 
-func (receiver *vault) encryptStruct(ctx context.Context, target any, key dto.Key, ignoreFields []string) error {
+func (receiver *vault) encryptStruct(ctx context.Context, target any, key *crypto.SymmetricKey, ignoreFields []string) error {
 	typ := reflect.TypeOf(target)
 	if typ.Kind() != reflect.Pointer || typ.Elem().Kind() != reflect.Struct {
 		return fmt.Errorf("target must be a pointer to a struct, %T given", target)
