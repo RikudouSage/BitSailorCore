@@ -3,6 +3,7 @@ module go.chrastecky.dev/bitsailor-core/bitwarden
 go 1.27
 
 require (
+	filippo.io/xaes256gcm v0.1.0
 	github.com/fxamacker/cbor/v2 v2.9.0
 	github.com/go-kit/log v0.2.1
 	github.com/google/go-querystring v1.2.0
@@ -10,7 +11,7 @@ require (
 	github.com/huandu/go-clone/generic v1.7.3
 	github.com/philippseith/signalr v0.11.0
 	github.com/samber/lo v1.53.0
-	golang.org/x/crypto v0.55.0
+	golang.org/x/crypto v0.56.0
 	golang.org/x/sync v0.22.0
 )
 

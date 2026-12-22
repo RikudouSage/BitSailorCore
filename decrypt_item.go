@@ -157,13 +157,9 @@ func (receiver *vault) getItemDecryptionKey(session *result.Session, item *resul
 
 	if item.Key != nil {
 		var err error
-		itemKey, err := crypto.DecryptBytes(*item.Key, key)
+		key, err = crypto.DecryptSymmetricKey(*item.Key, key)
 		if err != nil {
 			return nil, fmt.Errorf("failed decrypting item key: %w", err)
-		}
-		key, err = crypto.ParseSymmetricKey(itemKey)
-		if err != nil {
-			return nil, fmt.Errorf("failed parsing item key: %w", err)
 		}
 	}
 

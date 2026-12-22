@@ -114,8 +114,17 @@ func parseCoseSymmetricKey(encoded []byte) (*SymmetricKey, error) {
 		return nil, err
 	}
 
+	return parseRawCoseSymmetricKey(unpadded, encoded)
+}
+
+func parseRawCoseKey(raw []byte) (*SymmetricKey, error) {
+	encoded := padBytes(raw, aes256CbcHmacKeyLength+1)
+	return parseRawCoseSymmetricKey(raw, encoded)
+}
+
+func parseRawCoseSymmetricKey(unpadded []byte, encoded []byte) (*SymmetricKey, error) {
 	var key coseKey
-	if err = coseKeyDecMode.Unmarshal(unpadded, &key); err != nil {
+	if err := coseKeyDecMode.Unmarshal(unpadded, &key); err != nil {
 		return nil, fmt.Errorf("%w: failed decoding COSE key: %w", ErrInvalidKey, err)
 	}
 
@@ -157,9 +166,28 @@ func parseCoseSymmetricKey(encoded []byte) (*SymmetricKey, error) {
 }
 
 func unpadKey(padded []byte) ([]byte, error) {
+	unpadded, err := unpadBytes(padded)
+	if err != nil {
+		return nil, fmt.Errorf("%w: invalid key padding", ErrInvalidKey)
+	}
+
+	return unpadded, nil
+}
+
+func padBytes(data []byte, minLength int) []byte {
+	padLength := max(minLength-len(data), 1)
+	padded := make([]byte, len(data), len(data)+padLength)
+	copy(padded, data)
+	return append(padded, bytes.Repeat([]byte{byte(padLength)}, padLength)...)
+}
+
+func unpadBytes(padded []byte) ([]byte, error) {
+	if len(padded) == 0 {
+		return nil, errors.New("invalid padding")
+	}
 	padLength := int(padded[len(padded)-1])
 	if padLength == 0 || padLength > len(padded) {
-		return nil, fmt.Errorf("%w: invalid key padding", ErrInvalidKey)
+		return nil, errors.New("invalid padding")
 	}
 
 	return padded[:len(padded)-padLength], nil
